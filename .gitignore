@@ -1,9 +1,12 @@
+# 依赖
 node_modules/
-npm-debug.log*
 
-# 运行时数据：数据库文件纳入 git 跟踪（实现跨部署持久化，src/persist.js 自动同步）
-# 注意：仅跟踪 data/kaquan.db 这一个文件；favicon 缓存不进 git
-data/favicons/
+# 运行时数据库（含订单/访问统计，不随公开源码上传）
+data/
+
+# 备份与日志
+*.bak*
+pre_*/
 *.log
 server.log
 
@@ -17,10 +20,6 @@ env_payload.json
 set_env.py
 latest.db
 pgtest.log
-
-# 本地临时/敏感文件
-conninfo.json
-env_payload.json
-set_env.py
-latest.db
-pgtest.log
+.env
+.env.*
+!.env.example

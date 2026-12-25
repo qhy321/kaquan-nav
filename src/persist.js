@@ -16,7 +16,7 @@ const path = require('path');
 const REPO = path.join(__dirname, '..');
 const DB = path.join(REPO, 'data', 'kaquan.db');
 const TOKEN = (process.env.GITHUB_PUSH_TOKEN || '').trim();
-const OWNER = 'jkankan51-byte';
+const OWNER = 'qhy321';
 const REPO_NAME = 'kaquan-nav';
 const BRANCH = 'main';
 const REMOTE = `https://${OWNER}:${TOKEN}@github.com/${OWNER}/${REPO_NAME}.git`;
@@ -58,8 +58,8 @@ function checkToken() {
 function configure() {
   try {
     git(['config', '--global', 'safe.directory', '*']);
-    git(['config', '--global', 'user.email', 'bot@offclock.top']);
-    git(['config', '--global', 'user.name', 'offclock-bot']);
+    git(['config', '--global', 'user.email', 'bot@www.4g6.cn']);
+    git(['config', '--global', 'user.name', 'kaquan-nav-bot']);
     if (TOKEN) {
       // Render 容器里可能没有 origin 远程，set-url 会失败；先删再加保证一定存在
       try { git(['remote', 'remove', 'origin']); } catch (_) {}

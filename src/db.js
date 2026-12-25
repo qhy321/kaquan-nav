@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS sites (
   intro TEXT DEFAULT '',
   description TEXT DEFAULT '',
   system TEXT DEFAULT '卡易信',            -- 发卡系统：卡易信 / 卡商云 / 卡速售
+  category TEXT DEFAULT '卡券货源',         -- 站点分类：卡券货源 / 卡券建站
   friend_link TEXT DEFAULT '',
+  logo TEXT DEFAULT '',                     -- 提交上传的网站图标（为空则自动抓取 favicon）
   status TEXT DEFAULT 'online',            -- online 上架 / offline 下架 / black 黑名单
   featured INTEGER DEFAULT 0,              -- 首页置顶
   sponsored INTEGER DEFAULT 0,             -- 赞助广告位
@@ -35,8 +37,14 @@ CREATE TABLE IF NOT EXISTS submissions (
   domain TEXT NOT NULL,
   intro TEXT DEFAULT '',
   system TEXT DEFAULT '卡易信',
+  category TEXT DEFAULT '卡券货源',
   friend_link TEXT DEFAULT '',
   contact TEXT DEFAULT '',
+  description TEXT DEFAULT '',             -- 投稿的富文本介绍（已清洗 HTML）
+  email TEXT DEFAULT '',
+  logo TEXT DEFAULT '',
+  client_token TEXT DEFAULT '',            -- 浏览器匿名标识（30 天防重复提交）
+  ip TEXT DEFAULT '',
   status TEXT DEFAULT 'pending',           -- pending / approved / rejected
   reason TEXT DEFAULT '',
   created_at TEXT DEFAULT (datetime('now','localtime'))
@@ -56,7 +64,12 @@ CREATE TABLE IF NOT EXISTS banners (
   tag TEXT DEFAULT '推荐',                 -- 左侧小标签
   link TEXT DEFAULT '#',
   enabled INTEGER DEFAULT 1,
-  sort INTEGER DEFAULT 0
+  sort INTEGER DEFAULT 0,
+  old_price TEXT DEFAULT '',                -- 活动栏：原价
+  price TEXT DEFAULT '',                    -- 活动栏：现价
+  cut TEXT DEFAULT '',                      -- 活动栏：直降文案
+  description TEXT DEFAULT '',              -- 活动栏：补充说明
+  action TEXT DEFAULT '去看看'              -- 活动栏：按钮文案
 );
 
 CREATE TABLE IF NOT EXISTS links (
@@ -146,8 +159,10 @@ CREATE TABLE IF NOT EXISTS kx_orders (
 );
 `;
 
-const ALTER_COLS_SITES = ['clicks INTEGER DEFAULT 0', 'recommended INTEGER DEFAULT 1'];
+const ALTER_COLS_SITES = ['clicks INTEGER DEFAULT 0', 'recommended INTEGER DEFAULT 1', "category TEXT DEFAULT '卡券货源'", "logo TEXT DEFAULT ''"];
 const ALTER_COLS_LINKS = ['title TEXT DEFAULT \'\'', 'keywords TEXT DEFAULT \'\'', 'description TEXT DEFAULT \'\'', "status TEXT DEFAULT 'approved'"];
+const ALTER_COLS_SUBS = ["description TEXT DEFAULT ''", "email TEXT DEFAULT ''", "logo TEXT DEFAULT ''", "client_token TEXT DEFAULT ''", "ip TEXT DEFAULT ''"];
+const ALTER_COLS_BANNERS = ["old_price TEXT DEFAULT ''", "price TEXT DEFAULT ''", "cut TEXT DEFAULT ''", "description TEXT DEFAULT ''", "action TEXT DEFAULT '去看看'"];
 
 let db;
 
@@ -165,6 +180,9 @@ if (PG_MODE) {
     // PG 已有数据时 doMigrate 会跳过 DDL，这里幂等补列（PG 支持 IF NOT EXISTS）
     for (const col of ALTER_COLS_SITES) { try { pgstore.exec(`ALTER TABLE sites ADD COLUMN IF NOT EXISTS ${col};`); } catch (_) {} }
     for (const col of ALTER_COLS_LINKS) { try { pgstore.exec(`ALTER TABLE links ADD COLUMN IF NOT EXISTS ${col};`); } catch (_) {} }
+    try { pgstore.exec("ALTER TABLE submissions ADD COLUMN IF NOT EXISTS category TEXT DEFAULT '卡券货源'"); } catch (_) {}
+    for (const col of ALTER_COLS_SUBS) { try { pgstore.exec(`ALTER TABLE submissions ADD COLUMN IF NOT EXISTS ${col};`); } catch (_) {} }
+    for (const col of ALTER_COLS_BANNERS) { try { pgstore.exec(`ALTER TABLE banners ADD COLUMN IF NOT EXISTS ${col};`); } catch (_) {} }
     // 幂等建所有 stats 表（doMigrate 在 PG 已有数据时会跳过整个 DDL_STATS，靠这里兜底）
     for (const stmt of [
       `CREATE TABLE IF NOT EXISTS stats_daily (day TEXT PRIMARY KEY, pv INTEGER DEFAULT 0, uv INTEGER DEFAULT 0)`,
@@ -193,12 +211,38 @@ if (!db) {
   const dataDir = path.join(__dirname, '..', 'data');
   if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
   db = new DatabaseSync(path.join(dataDir, 'kaquan.db'));
+  // ---- 性能调优（SQLite 单文件库） ----
+  // synchronous=NORMAL：WAL 模式下避免每次提交都 fsync（原来偶发 2s 的写入卡顿主要来自这里）
+  // wal_autocheckpoint=200：更小步地自动 checkpoint，避免 WAL 攒到上千页时一次性回写阻塞
+  try {
+    db.exec('PRAGMA journal_mode = WAL;');
+    db.exec('PRAGMA synchronous = NORMAL;');
+    db.exec('PRAGMA busy_timeout = 5000;');
+    db.exec('PRAGMA cache_size = -8000;');
+    db.exec('PRAGMA temp_store = MEMORY;');
+    db.exec('PRAGMA wal_autocheckpoint = 200;');
+  } catch (_) {}
   db.exec(DDL_MAIN);
   for (const col of ALTER_COLS_SITES) { try { db.exec(`ALTER TABLE sites ADD COLUMN ${col};`); } catch (_) {} }
   for (const col of ALTER_COLS_LINKS) { try { db.exec(`ALTER TABLE links ADD COLUMN ${col};`); } catch (_) {} }
+  try { db.exec("ALTER TABLE submissions ADD COLUMN category TEXT DEFAULT '卡券货源'"); } catch (_) {}
+  for (const col of ALTER_COLS_SUBS) { try { db.exec(`ALTER TABLE submissions ADD COLUMN ${col};`); } catch (_) {} }
+  for (const col of ALTER_COLS_BANNERS) { try { db.exec(`ALTER TABLE banners ADD COLUMN ${col};`); } catch (_) {} }
   db.exec(DDL_STATS);
   db.exec(DDL_SUPPLY);
   for (const col of ['ip', 'last_at']) { try { db.exec(`ALTER TABLE stats_visitors ADD COLUMN ${col} TEXT DEFAULT '';`); } catch (_) {} }
+  // ---- 索引：crawl_logs 等表增长后避免全表扫描 ----
+  for (const sql of [
+    'CREATE INDEX IF NOT EXISTS idx_sites_crawl ON sites(crawl_enabled, status)',
+    'CREATE INDEX IF NOT EXISTS idx_sites_status ON sites(status, sort)',
+    'CREATE INDEX IF NOT EXISTS idx_crawl_logs_site ON crawl_logs(site_id)',
+    'CREATE INDEX IF NOT EXISTS idx_crawl_logs_created ON crawl_logs(created_at)',
+    'CREATE INDEX IF NOT EXISTS idx_stats_visitors_day ON stats_visitors(day, last_at)',
+    'CREATE INDEX IF NOT EXISTS idx_links_status ON links(enabled, status)',
+  ]) { try { db.exec(sql); } catch (_) {} }
+  // 每 5 分钟被动 checkpoint 一次，让 WAL 文件保持在小体量（不阻塞写入）
+  const cpTimer = setInterval(() => { try { db.exec('PRAGMA wal_checkpoint(PASSIVE)'); } catch (_) {} }, 5 * 60 * 1000);
+  if (cpTimer.unref) cpTimer.unref();
 }
 
 // 历史数据兼容：存量友链视为已通过；清理示例假数据

@@ -6,348 +6,544 @@
 <meta name="robots" content="noindex,nofollow">
 <title>管理后台 - 卡券货源导航</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/style.css">
 <style>
+:root{
+  --primary:#2b7fff;--primary-d:#1e6ae1;--primary-soft:#eaf3ff;
+  --bg:#f3f6fb;--card:#fff;--text:#1f2d3d;--text2:#8190a6;--muted:#a6b3c6;
+  --line:#e6edf6;--ok:#16a34a;--ok-soft:#e8f8ef;--warn:#d97706;--warn-soft:#fff6e8;
+  --danger:#e5484d;--danger-soft:#fdeeee;--info:#0ea5e9;--info-soft:#e8f7fe;
+  --purple:#7c5cff;--purple-soft:#f0ecff;--radius:14px;--shadow:0 2px 12px rgba(24,50,90,.06);
+  --side:#111d33;--side2:#182944;--side-text:#9fb2cc;--side-active:#2b7fff;
+}
 [v-cloak]{display:none!important}
-body { background: #eef4fb; }
-.admin-wrap { max-width: 1180px; margin: 0 auto; padding: 16px 14px 40px; }
-.admin-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
-.admin-title { font-size: 20px; font-weight: 800; color: var(--primary); }
-.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-.tab { padding: 8px 16px; border-radius: 10px 10px 0 0; background: #dde9f7; color: var(--text-2); cursor: pointer; font-weight: 600; font-size: 13px; }
-.tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow); }
-.admin-panel { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; overflow-x: auto; }
-.op-btn { padding: 4px 10px; border-radius: 6px; font-size: 12px; margin-right: 6px; margin-bottom: 4px; display: inline-block; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-.op-edit { background: var(--primary-light); color: var(--primary); cursor: pointer; }
-.op-del { background: #fdeaea; color: var(--danger); cursor: pointer; }
-.op-ok { background: #e9f9f1; color: var(--ok); cursor: pointer; }
-.op-warn { background: #fff7e8; color: #d48806; cursor: pointer; }
-.sw { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; }
-.stat-cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.stat-card { flex: 1; min-width: 140px; background: linear-gradient(135deg,#eaf4ff,#fff); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
-.stat-card b { font-size: 22px; color: var(--primary); display: block; }
-.stat-card span { font-size: 12px; color: var(--text-2); }
-.login-box { max-width: 360px; margin: 90px auto; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 30px; }
-.login-box h2 { text-align: center; color: var(--primary); margin-bottom: 18px; }
-.inline-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; margin-bottom: 14px; padding: 12px; background: var(--bg); border-radius: 10px; }
-.inline-form input, .inline-form select { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; width: 100%; }
-.inline-form label { font-size: 11px; color: var(--text-2); display: block; margin-bottom: 3px; }
-@media (max-width: 640px) { .tab { padding: 7px 10px; font-size: 12px; } }
-/* 友链待审标记 */
-.tag-warn { color: #b26a00; font-weight: 700; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font-family:inherit;font-size:inherit}
+input,select,textarea{outline:none;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;color:var(--text);transition:.15s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(43,127,255,.12)}
+textarea{resize:vertical;min-height:64px}
+label{font-size:12px;color:var(--text2);display:block;margin-bottom:5px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 15px;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;user-select:none}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 3px 10px rgba(43,127,255,.22)}.btn-primary:hover{background:var(--primary-d)}
+.btn-ghost{background:#fff;color:#4a5a72;border:1px solid var(--line)}.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-soft{background:var(--primary-soft);color:var(--primary)}.btn-soft:hover{background:#dceaff}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}.btn-danger:hover{background:#fbdede}
+.btn-ok{background:var(--ok-soft);color:var(--ok)}.btn-block{width:100%}
+.btn-sm{height:30px;padding:0 11px;font-size:12px}
+.op-btn{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;cursor:pointer;margin:0 4px 4px 0;user-select:none;white-space:nowrap}
+.op-edit{background:var(--primary-soft);color:var(--primary)}.op-edit:hover{background:#d9e8ff}
+.op-del{background:var(--danger-soft);color:var(--danger)}.op-del:hover{background:#fbdcdc}
+.op-ok{background:var(--ok-soft);color:var(--ok)}.op-warn{background:var(--warn-soft);color:var(--warn)}
+
+/* 登录 */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1000px 500px at 50% -10%,#dceaff 0%,var(--bg) 60%)}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(24,50,90,.14);padding:38px 34px;border:1px solid var(--line)}
+.login-logo{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#2b7fff,#6a5cff);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;box-shadow:0 8px 20px rgba(43,127,255,.3)}
+.login-card h1{text-align:center;font-size:20px;margin:0 0 4px;color:#16233a}
+.login-card p{text-align:center;color:var(--text2);font-size:13px;margin:0 0 26px}
+.login-card .form-item{margin-bottom:16px}
+
+/* 布局 */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:224px;flex-shrink:0;background:linear-gradient(180deg,var(--side) 0%,var(--side2) 100%);color:var(--side-text);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side-brand{display:flex;align-items:center;gap:10px;padding:22px 20px 18px;color:#fff;font-size:17px;font-weight:800;letter-spacing:.4px;border-bottom:1px solid rgba(255,255,255,.07)}
+.side-brand .mk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2b7fff,#6a5cff);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 12px rgba(43,127,255,.35)}
+.side-brand small{display:block;font-size:10px;font-weight:500;color:#7f93b2;letter-spacing:1px}
+.side-group{padding:18px 12px 0}
+.side-group-title{font-size:11px;color:#5f7394;letter-spacing:1.5px;padding:0 10px 8px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500;margin-bottom:3px;transition:.15s;color:var(--side-text)}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--side-active);color:#fff;box-shadow:0 4px 12px rgba(43,127,255,.3)}
+.nav-item .ic{width:18px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-item .dot{margin-left:auto;background:var(--danger);color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.side-foot{margin-top:auto;padding:16px 20px;font-size:11px;color:#5f7394;border-top:1px solid rgba(255,255,255,.07)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
+.crumb{font-size:14px;color:var(--text2)}.crumb b{color:var(--text);font-weight:700}
+.top-act{display:flex;align-items:center;gap:10px}
+.content{padding:22px 24px 50px;max-width:1500px;width:100%}
+
+/* 卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-head h2{font-size:15px;margin:0;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-head .sub{font-size:12px;color:var(--text2);font-weight:400}
+.card-body{padding:18px}
+.card-body.tight{padding:0}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--primary))}
+.stat .v{font-size:26px;font-weight:800;line-height:1.2;color:var(--accent,var(--primary));letter-spacing:.5px}
+.stat .k{font-size:12px;color:var(--text2);margin-top:5px}
+.stat .ic{position:absolute;right:14px;top:14px;font-size:22px;opacity:.18}
+
+/* 表单 */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+.form-grid .wide{grid-column:span 2}
+.form-item{min-width:0}
+.switch-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding-top:6px}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);cursor:pointer;white-space:nowrap;user-select:none}
+.sw input[type=checkbox]{width:auto;accent-color:var(--primary);cursor:pointer}
+.form-actions{display:flex;gap:10px;align-items:center;grid-column:1/-1;padding-top:4px}
+.hint{font-size:11px;margin-top:4px;color:var(--primary)}
+
+/* 表格 */
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th{background:#f7f9fd;color:var(--text2);font-size:12px;font-weight:600;text-align:left;padding:11px 13px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td{padding:10px 13px;border-bottom:1px solid #f0f4f9;vertical-align:middle}
+tbody tr:hover{background:#fafcff}
+tbody tr:last-child td{border-bottom:none}
+tr.fail-row{background:#fff8f8}
+td b{font-weight:600}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.dim{color:var(--text2)}.tiny{font-size:11.5px}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}.badge.no{background:#f1f4f8;color:var(--muted)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}.badge.danger{background:var(--danger-soft);color:var(--danger)}
+.badge.info{background:var(--info-soft);color:var(--info)}.badge.purple{background:var(--purple-soft);color:var(--purple)}
+.badge.blue{background:var(--primary-soft);color:var(--primary)}
+.flags{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap}
+
+/* 工具栏/筛选 */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 18px;background:#fbfcfe;border-bottom:1px solid var(--line)}
+.toolbar .search{flex:1;min-width:200px;max-width:360px;position:relative}
+.toolbar .search input{padding-left:34px}
+.toolbar .search::before{content:"🔍";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.55}
+.toolbar select{width:auto;min-width:110px;padding:8px 10px}
+.toolbar .grow{flex:1}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text2);flex-wrap:wrap}
+.pager .pages{display:flex;gap:5px;align-items:center}
+.pager button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px;color:var(--text)}
+.pager button:hover:not(:disabled){border-color:var(--primary);color:var(--primary)}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+.pager button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* 提示/空态 */
+.empty{text-align:center;color:var(--text2);padding:34px 18px;font-size:13px}
+.empty .e-ic{font-size:30px;opacity:.35;display:block;margin-bottom:8px}
+.note{background:var(--primary-soft);border:1px solid #d9e8ff;border-radius:10px;padding:11px 14px;color:#365f9c;font-size:12.5px;line-height:1.8;margin-bottom:14px}
+.note.warn{background:var(--warn-soft);border-color:#f7e2b8;color:#8a6212}
+.loading{padding:40px;text-align:center;color:var(--text2);font-size:13px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kv-line{font-size:12.5px;color:var(--text2);line-height:2}
+.kv-line b{color:var(--text)}
+.sec-title{font-size:14px;font-weight:700;margin:2px 0 12px;display:flex;align-items:center;gap:8px}
+.link-a{color:var(--primary)}.link-a:hover{text-decoration:underline}
+
+/* Toast */
+.toast{position:fixed;top:22px;left:50%;transform:translateX(-50%);background:#16233a;color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;z-index:999;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:90vw;text-align:center}
+.toast.err{background:var(--danger)}
+
+@media(max-width:900px){
+  .layout{display:block}
+  .sidebar{position:static;width:100%;height:auto;display:block}
+  .side-brand{padding:14px 16px}
+  .side-group{display:flex;gap:6px;overflow-x:auto;padding:10px 12px}
+  .side-group-title,.side-foot{display:none}
+  .nav-item{white-space:nowrap;margin:0;padding:8px 12px}
+  .nav-item .dot{margin-left:4px}
+  .content{padding:16px 14px 40px}
+  .topbar{padding:0 14px}
+  .form-grid .wide{grid-column:span 1}
+}
 </style>
 </head>
 <body>
 <div id="app" v-cloak>
 
   <!-- 登录 -->
-  <div class="login-box" v-if="!token">
-    <h2>🎫 卡券导航 · 管理后台</h2>
-    <div class="form-item"><label>账号</label><input v-model.trim="loginName" @keyup.enter="doLogin"></div>
-    <div class="form-item"><label>密码</label><input type="password" v-model="loginPass" @keyup.enter="doLogin"></div>
-    <button class="btn btn-primary btn-block" @click="doLogin">登 录</button>
-    <div class="toast" :class="{err:toastType==='err'}" v-if="toast" style="top:auto;bottom:30px">{{ toast }}</div>
+  <div class="login-page" v-if="!token">
+    <div class="login-card">
+      <div class="login-logo">🎫</div>
+      <h1>卡券货源导航 · 管理后台</h1>
+      <p>请登录后继续</p>
+      <div class="form-item"><label>账号</label><input v-model.trim="loginName" @keyup.enter="doLogin" placeholder="请输入账号"></div>
+      <div class="form-item"><label>密码</label><input type="password" v-model.trim="loginPass" @keyup.enter="doLogin" placeholder="请输入密码"></div>
+      <button class="btn btn-primary btn-block" style="height:42px;margin-top:6px" @click="doLogin">登 录</button>
+    </div>
   </div>
 
-  <div class="admin-wrap" v-else>
-    <div class="admin-head">
-      <div class="admin-title">🎫 卡券货源导航 · 后台管理</div>
-      <div>
-        <a class="btn btn-ghost" href="/" target="_blank">查看前台</a>
-        <button class="btn btn-ghost" @click="logout">退出登录</button>
+  <div class="layout" v-else>
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="mk">🎫</span>
+        <span>卡券导航 <small>ADMIN CONSOLE</small></span>
       </div>
-    </div>
-
-    <div class="tabs">
-      <div class="tab" v-for="t in tabs" :key="t.key" :class="{active: tab===t.key}" @click="switchTab(t.key)">{{ t.name }}</div>
-    </div>
-
-    <!-- ===== 站点管理 ===== -->
-    <div class="admin-panel" v-if="tab==='sites'">
-      <div class="inline-form">
-        <div><label>站点名称</label><input v-model.trim="siteForm.name" placeholder="名称"></div>
-        <div><label>域名</label><input v-model.trim="siteForm.domain" placeholder="www.example.com" @blur="detectSystem"><div v-if="detectMsg" style="font-size:11px;color:#2b7fff;margin-top:2px">{{ detectMsg }}</div></div>
-        <div><label>简介</label><input v-model.trim="siteForm.intro"></div>
-        <div><label>发卡系统</label><select v-model="siteForm.system"><option v-for="s in systems">{{s}}</option></select></div>
-        <div style="display:flex;gap:12px;padding-top:20px">
-          <label class="sw"><input type="checkbox" v-model="siteForm.recommended"> 推荐位</label>
-          <label class="sw"><input type="checkbox" v-model="siteForm.featured"> 置顶</label>
-          <label class="sw"><input type="checkbox" v-model="siteForm.sponsored"> 赞助位</label>
-          <label class="sw"><input type="checkbox" v-model="siteForm.crawl_enabled"> 参与比价</label>
+      <div class="side-group" v-for="g in navGroups" :key="g.title">
+        <div class="side-group-title">{{ g.title }}</div>
+        <div class="nav-item" v-for="t in g.items" :key="t.key" :class="{active: tab===t.key}" @click="switchTab(t.key)">
+          <span class="ic">{{ t.ic }}</span><span>{{ t.name }}</span>
+          <span class="dot" v-if="badgeOf(t.key)">{{ badgeOf(t.key) }}</span>
         </div>
-        <div><label>状态</label><select v-model="siteForm.status"><option value="online">上架</option><option value="offline">下架</option></select></div>
-        <button class="btn btn-primary" @click="saveSite">{{ siteForm.id ? '保存修改' : '新增站点' }}</button>
       </div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>ID</th><th>名称</th><th>域名</th><th>系统</th><th>推荐</th><th>置顶</th><th>赞助</th><th>比价</th><th>抓取状态</th><th>状态</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr v-for="s in sites" :key="s.id" :class="{'fail-row': s.status==='black'}">
-              <td>{{ s.id }}</td>
-              <td><b>{{ s.name }}</b></td>
-              <td>{{ s.domain }}</td>
-              <td><span class="site-system">{{ s.system }}</span></td>
-              <td>{{ s.recommended === undefined ? '—' : (s.recommended ? '✅' : '—') }}</td>
-              <td>{{ s.featured ? '✅' : '—' }}</td>
-              <td>{{ s.sponsored ? '✅' : '—' }}</td>
-              <td>{{ s.crawl_enabled ? '✅' : '—' }}</td>
-              <td><span v-if="s.crawl_enabled" :style="{color: s.crawl_status==='fail' ? 'var(--danger)' : 'var(--ok)'}">{{ s.crawl_status || '未抓取' }}</span><span v-else>—</span></td>
-              <td>{{ {online:'上架', offline:'下架', black:'⛔黑名单'}[s.status] }}</td>
-              <td>
-                <span class="op-btn op-edit" @click="editSite(s)">编辑</span>
-                <span class="op-btn op-warn" v-if="s.status!=='black'" @click="blacklist(s.id)">加黑</span>
-                <span class="op-btn op-ok" v-else @click="restore(s.id)">恢复</span>
-                <span class="op-btn op-del" @click="delSite(s.id)">删除</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <div class="side-foot">© 2026 www.4g6.cn · 管理后台</div>
+    </aside>
 
-    <!-- ===== 提交审核 ===== -->
-    <div class="admin-panel" v-if="tab==='submissions'">
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>ID</th><th>站点</th><th>域名</th><th>系统</th><th>简介</th><th>友链</th><th>联系方式</th><th>状态</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr v-for="s in submissions" :key="s.id">
-              <td>{{ s.id }}</td>
-              <td><b>{{ s.name }}</b></td>
-              <td>{{ s.domain }}</td>
-              <td>{{ s.system }}</td>
-              <td style="max-width:180px">{{ s.intro }}</td>
-              <td style="max-width:120px;word-break:break-all">{{ s.friend_link }}</td>
-              <td>{{ s.contact }}</td>
-              <td>{{ {pending:'⏳待审', approved:'✅通过', rejected:'❌驳回'}[s.status] }}<div v-if="s.reason" style="font-size:11px;color:var(--danger)">{{ s.reason }}</div></td>
-              <td v-if="s.status==='pending'">
-                <span class="op-btn op-ok" @click="review(s.id,'approve')">通过</span>
-                <span class="op-btn op-del" @click="rejectWithReason(s.id)">驳回</span>
-              </td>
-              <td v-else>—</td>
-            </tr>
-            <tr v-if="!submissions.length"><td colspan="9" style="text-align:center;color:var(--text-2)">暂无提交记录</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ===== 比价爬虫管理 ===== -->
-    <div class="admin-panel" v-if="tab==='crawler'">
-      <div class="stat-cards">
-        <div class="stat-card"><b>{{ crawler.stat.total }}</b><span>近 24 小时抓取次数</span></div>
-        <div class="stat-card"><b style="color:var(--danger)">{{ crawler.stat.fail }}</b><span>失败次数</span></div>
-        <div class="stat-card"><b>{{ crawler.cacheTtlMinutes }} 分钟</b><span>同关键词缓存时长</span></div>
-        <div class="stat-card"><b>3</b><span>并发上限 · 超时 8 秒</span></div>
-      </div>
-      <div style="margin-bottom:10px">
-        <label class="sw"><input type="checkbox" v-model="failOnly" @change="loadLogs"> 仅看失败记录</label>
-        <span style="font-size:12px;color:var(--text-2);margin-left:12px">策略：仅抓取第三方前台公开搜索页，不登录、不提交表单；失败不阻塞整体查询，自动标记站点。</span>
-      </div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>时间</th><th>关键词</th><th>站点</th><th>结果</th><th>商品数</th><th>耗时</th><th>信息</th></tr></thead>
-          <tbody>
-            <tr v-for="l in crawler.logs" :key="l.id" :class="{'fail-row': !l.ok}">
-              <td>{{ l.created_at }}</td>
-              <td><b>{{ l.keyword }}</b></td>
-              <td>{{ l.site_name }}</td>
-              <td>{{ l.ok ? '✅成功' : '❌失败' }}</td>
-              <td>{{ l.item_count }}</td>
-              <td>{{ l.cost_ms }}ms</td>
-              <td style="max-width:260px">{{ l.msg }}</td>
-            </tr>
-            <tr v-if="!crawler.logs.length"><td colspan="7" style="text-align:center;color:var(--text-2)">暂无抓取日志</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ===== 公告管理 ===== -->
-    <div class="admin-panel" v-if="tab==='announcements'">
-      <div class="inline-form">
-        <div><label>标题</label><input v-model.trim="annForm.title"></div>
-        <div style="grid-column:span 2"><label>内容</label><input v-model.trim="annForm.content"></div>
-        <label class="sw" style="padding-top:20px"><input type="checkbox" v-model="annForm.enabled"> 启用</label>
-        <button class="btn btn-primary" @click="saveAnn">{{ annForm.id ? '保存' : '新增公告' }}</button>
-      </div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>ID</th><th>标题</th><th>内容</th><th>启用</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr v-for="a in announcements" :key="a.id">
-              <td>{{ a.id }}</td><td><b>{{ a.title }}</b></td><td style="max-width:320px">{{ a.content }}</td><td>{{ a.enabled ? '✅' : '—' }}</td>
-              <td><span class="op-btn op-edit" @click="editAnn(a)">编辑</span><span class="op-btn op-del" @click="delItem('announcements', a.id)">删除</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ===== 广告横幅管理 ===== -->
-    <div class="admin-panel" v-if="tab==='banners'">
-      <div class="inline-form">
-        <div><label>标签</label><input v-model.trim="banForm.tag" placeholder="如：优惠券"></div>
-        <div style="grid-column:span 2"><label>广告文字</label><input v-model.trim="banForm.text"></div>
-        <div><label>跳转链接</label><input v-model.trim="banForm.link" placeholder="#/sites 或完整URL"></div>
-        <div><label>排序</label><input type="number" v-model.number="banForm.sort"></div>
-        <label class="sw" style="padding-top:20px"><input type="checkbox" v-model="banForm.enabled"> 启用</label>
-        <button class="btn btn-primary" @click="saveBanner">{{ banForm.id ? '保存' : '新增广告' }}</button>
-      </div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>ID</th><th>标签</th><th>文字</th><th>链接</th><th>排序</th><th>启用</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr v-for="b in banners" :key="b.id">
-              <td>{{ b.id }}</td><td><span class="banner-tag">{{ b.tag }}</span></td><td><b>{{ b.text }}</b></td><td>{{ b.link }}</td><td>{{ b.sort }}</td><td>{{ b.enabled ? '✅' : '—' }}</td>
-              <td><span class="op-btn op-edit" @click="editBan(b)">编辑</span><span class="op-btn op-del" @click="delItem('banners', b.id)">删除</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ===== 友链管理 ===== -->
-    <div class="admin-panel" v-if="tab==='links'">
-      <div class="inline-form">
-        <div><label>名称</label><input v-model.trim="linkForm.name"></div>
-        <div style="grid-column:span 2"><label>链接</label><input v-model.trim="linkForm.url"></div>
-        <label class="sw" style="padding-top:20px"><input type="checkbox" v-model="linkForm.enabled"> 启用</label>
-        <button class="btn btn-primary" @click="saveLink">{{ linkForm.id ? '保存' : '新增友链' }}</button>
-      </div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>ID</th><th>名称</th><th>链接</th><th>本站入口（发给对方放友链）</th><th>状态</th><th>启用</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr v-for="l in links" :key="l.id">
-              <td>{{ l.id }}</td><td><b>{{ l.name }}</b></td><td>{{ l.url }}</td>
-              <td><code style="font-size:11px;background:#f3f6fb;padding:2px 6px;border-radius:4px">{{ origin }}/?from=link_{{ l.id }}</code><br><button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;margin-top:4px" @click="copyLink(l.id)">复制</button></td>
-              <td><span :class="l.status==='pending' ? 'tag-warn' : ''">{{ l.status==='pending' ? '⏳ 待审' : '✅ 通过' }}</span></td>
-              <td>{{ l.enabled ? '✅' : '—' }}</td>
-              <td>
-                <span class="op-btn op-edit" @click="editLink(l)">编辑</span>
-                <span class="op-btn op-edit" @click="fetchLinkTdk(l.id)">获取TDK</span>
-                <span class="op-btn op-edit" v-if="l.status==='pending'" @click="reviewLink(l.id, 'approved')">通过</span>
-                <span class="op-btn op-del" v-else @click="reviewLink(l.id, 'pending')">驳回</span>
-                <span class="op-btn op-del" @click="delItem('links', l.id)">删除</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ===== 访问统计 ===== -->
-    <div class="admin-panel" v-if="tab==='stats'">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px">
-        <div style="flex:1;min-width:120px;background:#f6fafe;border:1px solid #eaf1fb;border-radius:12px;padding:14px 16px"><div style="font-size:24px;font-weight:700;color:#2b7fff">{{ stats.online }}</div><div style="font-size:12px;color:#8a99ad">当前在线</div></div>
-        <div style="flex:1;min-width:120px;background:#f6fafe;border:1px solid #eaf1fb;border-radius:12px;padding:14px 16px"><div style="font-size:24px;font-weight:700;color:#2b7fff">{{ stats.today_pv }}</div><div style="font-size:12px;color:#8a99ad">今日浏览(PV)</div></div>
-        <div style="flex:1;min-width:120px;background:#f6fafe;border:1px solid #eaf1fb;border-radius:12px;padding:14px 16px"><div style="font-size:24px;font-weight:700;color:#2b7fff">{{ stats.today_uv }}</div><div style="font-size:12px;color:#8a99ad">今日访客(UV)</div></div>
-        <div style="flex:1;min-width:120px;background:#f6fafe;border:1px solid #eaf1fb;border-radius:12px;padding:14px 16px"><div style="font-size:24px;font-weight:700;color:#2b7fff">{{ stats.total_pv }}</div><div style="font-size:12px;color:#8a99ad">累计浏览</div></div>
-        <div style="flex:1;min-width:120px;background:#f6fafe;border:1px solid #eaf1fb;border-radius:12px;padding:14px 16px"><div style="font-size:24px;font-weight:700;color:#2b7fff">{{ stats.total_uv }}</div><div style="font-size:12px;color:#8a99ad">累计访客</div></div>
-      </div>
-      <h3 style="margin:6px 0 8px;font-size:15px">访问来源（友链 / 外部域名 / 直访）</h3>
-      <p style="color:#8a99ad;font-size:13px;margin-bottom:12px">通过"友链管理"里的<b>本站入口地址</b>进来的访客会精确归因到对应友链。PV=访问次数，UV=独立访客（按浏览器去重）。</p>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>来源</th><th>类型</th><th>浏览量(PV)</th><th>访客(UV)</th><th>最近访问</th></tr></thead>
-          <tbody>
-            <tr v-for="r in referrers" :key="r.dim">
-              <td><b>{{ refName(r) }}</b></td>
-              <td>{{ refType(r) }}</td>
-              <td>{{ r.pv }}</td>
-              <td>{{ r.uv }}</td>
-              <td>{{ r.last_at || '—' }}</td>
-            </tr>
-            <tr v-if="!referrers.length"><td colspan="5" style="color:#8a99ad;text-align:center;padding:24px">暂无来源数据，有人通过带标记的友链访问后会出现在这里</td></tr>
-          </tbody>
-        </table>
+    <div class="main">
+      <div class="topbar">
+        <div class="crumb">管理后台 / <b>{{ currentTabName }}</b></div>
+        <div class="top-act">
+          <a class="btn btn-ghost btn-sm" href="/" target="_blank">🌐 查看前台</a>
+          <button class="btn btn-ghost btn-sm" @click="logout">退出</button>
+        </div>
       </div>
 
-      <div style="display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px">
-        <h3 style="margin:0;font-size:15px">最近访客（含 IP）</h3>
-        <button style="background:#fff1f0;border:1px solid #ffccc7;color:#cf1322;padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer" @click="resetStats">清零统计数据</button>
-      </div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>IP</th><th>访客标识</th><th>状态</th><th>最近访问</th></tr></thead>
-          <tbody>
-            <tr v-for="v in visitors" :key="v.visitor">
-              <td><b>{{ v.ip || '未知' }}</b></td>
-              <td style="font-family:monospace">{{ v.visitor.slice(0, 8) }}</td>
-              <td><span v-if="v.online" style="color:#1a7f43;font-weight:600">● 在线</span><span v-else style="color:#8a99ad">○ 离开</span></td>
-              <td>{{ v.last_at || '—' }}</td>
-            </tr>
-            <tr v-if="!visitors.length"><td colspan="4" style="color:#8a99ad;text-align:center;padding:24px">暂无访客记录</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <div class="content">
 
-    <!-- ===== 举报/反馈 ===== -->
-    <div class="admin-panel" v-if="tab==='reports'">
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>时间</th><th>站点</th><th>网址</th><th>内容</th><th>联系方式</th><th>状态</th><th>操作</th></tr></thead>
-          <tbody>
-            <tr v-for="r in reports" :key="r.id" :class="{'fail-row': r.status==='pending'}">
-              <td>{{ r.created_at }}</td><td>{{ r.site_name }}</td><td style="max-width:160px;word-break:break-all">{{ r.url }}</td>
-              <td style="max-width:280px">{{ r.reason }}</td><td>{{ r.contact }}</td>
-              <td>{{ r.status==='pending' ? '⏳待处理' : '✅已处理' }}</td>
-              <td><span class="op-btn op-ok" v-if="r.status==='pending'" @click="resolveReport(r.id)">标记已处理</span></td>
-            </tr>
-            <tr v-if="!reports.length"><td colspan="7" style="text-align:center;color:var(--text-2)">暂无举报/反馈</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+        <!-- ===== 总览 ===== -->
+        <div v-if="tab==='dashboard'">
+          <div class="stat-grid">
+            <div class="stat" style="--accent:#2b7fff"><span class="ic">🌐</span><div class="v">{{ sites.length }}</div><div class="k">收录站点</div></div>
+            <div class="stat" style="--accent:#16a34a"><span class="ic">⚡</span><div class="v">{{ priceSites }}</div><div class="k">参与比价</div></div>
+            <div class="stat" style="--accent:#7c5cff"><span class="ic">👀</span><div class="v">{{ stats.today_pv }}</div><div class="k">今日浏览 PV</div></div>
+            <div class="stat" style="--accent:#0ea5e9"><span class="ic">🧑</span><div class="v">{{ stats.today_uv }}</div><div class="k">今日访客 UV</div></div>
+            <div class="stat" style="--accent:#d97706"><span class="ic">⏳</span><div class="v">{{ pendingSubs }}</div><div class="k">待审提交</div></div>
+            <div class="stat" style="--accent:#e5484d"><span class="ic">🚩</span><div class="v">{{ pendingReports }}</div><div class="k">待处理举报</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>⚡ 快捷操作</h2></div>
+            <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" @click="switchTab('sites')">➕ 新增站点</button>
+              <button class="btn btn-soft" @click="switchTab('submissions')" v-if="pendingSubs">📝 去审核（{{ pendingSubs }}）</button>
+              <button class="btn btn-soft" @click="switchTab('seo')">🔍 SEO 收录</button>
+              <button class="btn btn-ghost" @click="switchTab('crawler')">🐛 查看抓取日志</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>📊 系统状态</h2></div>
+            <div class="card-body">
+              <div class="stat-grid" style="margin-bottom:0">
+                <div class="stat" style="--accent:#2b7fff"><div class="v">{{ crawler.stat.total }}</div><div class="k">近 24h 抓取次数</div></div>
+                <div class="stat" style="--accent:#e5484d"><div class="v">{{ crawler.stat.fail }}</div><div class="k">抓取失败</div></div>
+                <div class="stat" style="--accent:#16a34a"><div class="v">{{ baiduSeo ? baiduSeo.pending : '—' }}</div><div class="k">百度待推送</div></div>
+                <div class="stat" style="--accent:#7c5cff"><div class="v">{{ indexnowSeo ? indexnowSeo.pending : '—' }}</div><div class="k">IndexNow 待推送</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-    <!-- ===== 卡易信供货对接 ===== -->
-    <div class="admin-panel" v-if="tab==='supply'">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-        <h3 style="margin:0;font-size:15px">卡易信商品（一键同步自供货方）</h3>
-        <button style="background:#2b7fff;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer" @click="syncKayixin">同步商品</button>
-      </div>
-      <div v-if="kxMsg" style="margin-bottom:10px;color:#1a7f43">{{ kxMsg }}</div>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>商品ID</th><th>名称</th><th>面值/规格</th><th>供货价</th><th>库存</th><th>状态</th><th>同步时间</th></tr></thead>
-          <tbody>
-            <tr v-for="p in kxProducts" :key="p.id">
-              <td style="font-family:monospace">{{ p.ext_id }}</td>
-              <td>{{ p.name }}</td>
-              <td>{{ p.face_value }}</td>
-              <td>¥{{ p.price }}</td>
-              <td>{{ p.stock }}</td>
-              <td>{{ p.status==='on' ? '在售' : '下架' }}</td>
-              <td>{{ p.synced_at || '—' }}</td>
-            </tr>
-            <tr v-if="!kxProducts.length"><td colspan="7" style="text-align:center;color:var(--text-2)">尚未同步商品。点击右上"同步商品"从卡易信拉取（需先在服务端配置 KAYIXIN_* 环境变量）</td></tr>
-          </tbody>
-        </table>
-      </div>
+        <!-- ===== 站点管理 ===== -->
+        <div class="card" v-if="tab==='sites'">
+          <div class="card-head">
+            <h2>🌐 站点管理 <span class="sub">共 {{ sites.length }} 个站点</span></h2>
+          </div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-item"><label>站点名称 *</label><input v-model.trim="siteForm.name" placeholder="名称"></div>
+              <div class="form-item"><label>域名 *</label><input v-model.trim="siteForm.domain" placeholder="www.example.com" @blur="detectSystem"><div class="hint" v-if="detectMsg">{{ detectMsg }}</div></div>
+              <div class="form-item"><label>简介</label><input v-model.trim="siteForm.intro"></div>
+              <div class="form-item"><label>发卡系统</label><select v-model="siteForm.system"><option v-for="s in systems" :key="s">{{ s }}</option></select></div>
+              <div class="form-item"><label>分类</label><select v-model="siteForm.category"><option>卡券货源</option><option>卡券建站</option></select></div>
+              <div class="form-item"><label>图标地址（留空自动抓）</label><input v-model.trim="siteForm.logo" placeholder="/uploads/logos/xxx.webp"></div>
+              <div class="form-item wide"><label>网站介绍（支持 HTML，选填）</label><textarea v-model.trim="siteForm.description" placeholder="展示在站点详情页的介绍"></textarea></div>
+              <div class="form-item wide">
+                <label>标记</label>
+                <div class="switch-row">
+                  <label class="sw"><input type="checkbox" v-model="siteForm.recommended"> 推荐位</label>
+                  <label class="sw"><input type="checkbox" v-model="siteForm.featured"> 置顶</label>
+                  <label class="sw"><input type="checkbox" v-model="siteForm.sponsored"> 赞助位</label>
+                  <label class="sw"><input type="checkbox" v-model="siteForm.crawl_enabled"> 参与比价</label>
+                </div>
+              </div>
+              <div class="form-item"><label>状态</label><select v-model="siteForm.status"><option value="online">上架</option><option value="offline">下架</option></select></div>
+              <div class="form-actions">
+                <button class="btn btn-primary" @click="saveSite">{{ siteForm.id ? '💾 保存修改' : '➕ 新增站点' }}</button>
+                <button class="btn btn-ghost" v-if="siteForm.id" @click="resetSiteForm">取消编辑</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      <h3 style="margin:20px 0 8px;font-size:15px">订单（用户下单 / 卡易信回调）</h3>
-      <div class="table-wrap" style="box-shadow:none">
-        <table>
-          <thead><tr><th>本站单号</th><th>供货单号</th><th>商品</th><th>充值账号</th><th>金额</th><th>状态</th><th>充值结果</th><th>更新时间</th></tr></thead>
-          <tbody>
-            <tr v-for="o in kxOrders" :key="o.id">
-              <td style="font-family:monospace">{{ o.order_no }}</td>
-              <td>{{ o.ext_order_no || '—' }}</td>
-              <td>{{ o.product_name || o.product_ext_id }}</td>
-              <td>{{ o.account }}</td>
-              <td>¥{{ o.amount }}</td>
-              <td>{{ orderBadge(o.status) }}</td>
-              <td style="max-width:200px">{{ o.recharge_result || '—' }}</td>
-              <td>{{ o.updated_at || '—' }}</td>
-            </tr>
-            <tr v-if="!kxOrders.length"><td colspan="8" style="text-align:center;color:var(--text-2)">暂无订单</td></tr>
-          </tbody>
-        </table>
+        <div class="card" v-if="tab==='sites'">
+          <div class="toolbar">
+            <div class="search"><input v-model.trim="siteQuery" placeholder="搜索站名 / 域名 / 系统"></div>
+            <select v-model="siteFilter.system"><option value="">全部系统</option><option v-for="s in systems" :key="s">{{ s }}</option></select>
+            <select v-model="siteFilter.category"><option value="">全部分类</option><option>卡券货源</option><option>卡券建站</option></select>
+            <select v-model="siteFilter.status"><option value="">全部状态</option><option value="online">上架</option><option value="offline">下架</option><option value="black">黑名单</option></select>
+            <select v-model="siteFilter.crawl"><option value="">比价不限</option><option value="1">已开比价</option><option value="0">未开比价</option></select>
+            <select v-model="siteSort"><option value="id">按 ID</option><option value="name">按站名</option><option value="crawl">比价优先</option></select>
+            <button class="btn btn-ghost btn-sm" @click="resetSiteFilter">重置</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>站点</th><th>域名 / 系统</th><th>状态</th><th>比价</th><th>抓取</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr v-for="s in pagedSites" :key="s.id" :class="{'fail-row': s.status==='black'}">
+                  <td class="dim tiny">{{ s.id }}</td>
+                  <td><b>{{ s.name }}</b><div class="flags">
+                    <span class="badge blue" v-if="s.featured">置顶</span>
+                    <span class="badge purple" v-if="s.recommended">推荐</span>
+                    <span class="badge warn" v-if="s.sponsored">赞助</span>
+                  </div></td>
+                  <td><div class="mono tiny">{{ s.domain }}</div><div class="dim tiny">{{ s.category || '—' }} · {{ s.system }}</div></td>
+                  <td><span class="badge ok" v-if="s.status==='online'">上架</span><span class="badge no" v-else-if="s.status==='offline'">下架</span><span class="badge danger" v-else>⛔黑名单</span></td>
+                  <td><span class="badge ok" v-if="s.crawl_enabled">开启</span><span class="badge no" v-else>关闭</span></td>
+                  <td class="tiny"><span v-if="s.crawl_enabled" :style="{color: s.crawl_status==='fail' ? 'var(--danger)' : 'var(--ok)'}">{{ s.crawl_status || '未抓取' }}</span><span class="dim" v-else>—</span></td>
+                  <td>
+                    <span class="op-btn op-edit" @click="editSite(s)">编辑</span>
+                    <span class="op-btn op-warn" v-if="s.status!=='black'" @click="blacklist(s.id)">加黑</span>
+                    <span class="op-btn op-ok" v-else @click="restore(s.id)">恢复</span>
+                    <span class="op-btn op-del" @click="delSite(s.id)">删除</span>
+                  </td>
+                </tr>
+                <tr v-if="!pagedSites.length"><td colspan="7"><div class="empty"><span class="e-ic">🔍</span>没有匹配的站点，试试调整筛选条件</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span>共 <b>{{ filteredSites.length }}</b> 条 · 第 {{ page }} / {{ totalPages }} 页</span>
+            <div class="pages">
+              <button :disabled="page<=1" @click="page--">‹ 上一页</button>
+              <button v-for="p in visiblePages" :key="p" :class="{on:p===page}" @click="page=p">{{ p }}</button>
+              <button :disabled="page>=totalPages" @click="page++">下一页 ›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 提交审核 ===== -->
+        <div class="card" v-if="tab==='submissions'">
+          <div class="card-head"><h2>📝 提交审核 <span class="sub">待审 {{ pendingSubs }} 条</span></h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>图标</th><th>站点</th><th>域名</th><th>分类/系统</th><th>介绍</th><th>邮箱</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr v-for="s in submissions" :key="s.id">
+                  <td class="dim tiny">{{ s.id }}</td>
+                  <td><img v-if="s.logo" :src="s.logo" alt="" style="width:30px;height:30px;border-radius:7px;object-fit:contain;background:#f4f7fb"><span v-else class="dim">—</span></td>
+                  <td><b>{{ s.name }}</b></td>
+                  <td class="mono tiny">{{ s.domain }}</td>
+                  <td class="tiny">{{ s.category || '—' }} · {{ s.system }}</td>
+                  <td class="tiny" style="max-width:240px"><div v-if="s.description" :title="s.description.replace(/<[^>]+>/g,' ').slice(0,300)">{{ s.description.replace(/<[^>]+>/g,' ').slice(0,60) }}</div><div v-else>{{ s.intro }}</div></td>
+                  <td class="tiny">{{ s.email || s.contact || '—' }}</td>
+                  <td><span class="badge warn" v-if="s.status==='pending'">⏳待审</span><span class="badge ok" v-else-if="s.status==='approved'">✅通过</span><span class="badge danger" v-else>❌驳回</span><div class="tiny" v-if="s.reason" style="color:var(--danger)">{{ s.reason }}</div></td>
+                  <td><span v-if="s.status==='pending'"><span class="op-btn op-ok" @click="review(s.id,'approve')">通过</span><span class="op-btn op-del" @click="rejectWithReason(s.id)">驳回</span></span><span class="dim" v-else>—</span></td>
+                </tr>
+                <tr v-if="!submissions.length"><td colspan="9"><div class="empty">暂无提交记录</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== 比价爬虫 ===== -->
+        <div v-if="tab==='crawler'">
+          <div class="stat-grid">
+            <div class="stat" style="--accent:#2b7fff"><div class="v">{{ crawler.stat.total }}</div><div class="k">近 24h 抓取次数</div></div>
+            <div class="stat" style="--accent:#e5484d"><div class="v">{{ crawler.stat.fail }}</div><div class="k">失败次数</div></div>
+            <div class="stat" style="--accent:#16a34a"><div class="v">{{ crawler.cacheTtlMinutes }} 分钟</div><div class="k">同关键词缓存</div></div>
+            <div class="stat" style="--accent:#7c5cff"><div class="v">3 / 8s</div><div class="k">并发上限 / 超时</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>🐛 抓取日志</h2>
+              <label class="sw"><input type="checkbox" v-model="failOnly" @change="loadLogs"> 仅看失败</label>
+            </div>
+            <div class="note">策略：仅抓取第三方前台公开搜索页，不登录、不提交表单；失败不阻塞整体查询，自动标记站点。</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>时间</th><th>关键词</th><th>站点</th><th>结果</th><th>商品数</th><th>耗时</th><th>信息</th></tr></thead>
+                <tbody>
+                  <tr v-for="l in crawler.logs" :key="l.id" :class="{'fail-row': !l.ok}">
+                    <td class="tiny dim">{{ l.created_at }}</td><td><b>{{ l.keyword }}</b></td><td>{{ l.site_name }}</td>
+                    <td><span class="badge ok" v-if="l.ok">✅成功</span><span class="badge danger" v-else>❌失败</span></td>
+                    <td>{{ l.item_count }}</td><td class="dim">{{ l.cost_ms }}ms</td><td class="tiny dim" style="max-width:280px">{{ l.msg }}</td>
+                  </tr>
+                  <tr v-if="!crawler.logs.length"><td colspan="7"><div class="empty">暂无抓取日志</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== SEO 收录 ===== -->
+        <div v-if="tab==='seo'">
+          <div class="card">
+            <div class="card-head">
+              <h2>🔍 百度自动推送 <span class="sub">普通收录</span></h2>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost btn-sm" @click="syncBaidu">全部重新入队</button>
+                <button class="btn btn-primary btn-sm" @click="flushBaidu">立即推送</button>
+              </div>
+            </div>
+            <div class="card-body" v-if="baiduSeo">
+              <div class="kv-line">接口 Token：<b :style="{color: baiduSeo.configured ? 'var(--ok)' : 'var(--danger)'}">{{ baiduSeo.configured ? '已配置' : '未配置' }}</b>
+                · 已推送 <b>{{ baiduSeo.done }}</b> / 待推送 <b>{{ baiduSeo.pending }}</b> / 无效 <b>{{ baiduSeo.skip }}</b>（共 {{ baiduSeo.total }} 条）</div>
+              <div class="kv-line" v-if="baiduSeo.last">最近一次：{{ baiduSeo.last.at }}（{{ baiduSeo.last.reason }}）→ 成功 {{ baiduSeo.last.ok }} 条，剩余配额 {{ baiduSeo.last.remain }}，提示：{{ baiduSeo.last.message || '无' }}</div>
+              <div class="note warn" v-if="baiduSeo.pauseUntil" style="margin:8px 0 0">今日配额已用完，已自动暂停到 {{ baiduSeo.pauseUntil }}，稍后自动重试。</div>
+              <div class="kv-line dim" v-if="baiduSeo.recent && baiduSeo.recent.length">最近推送：{{ baiduSeo.recent.map(x => x.url.replace('https://www.4g6.cn','')).join('，') }}</div>
+            </div>
+            <div class="card-body" v-else><div class="loading"><span class="spin"></span>加载中…</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>⚡ IndexNow 自动推送 <span class="sub">必应 / Yandex / Naver / Seznam 等</span></h2>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost btn-sm" @click="syncIndexnow">全部重新入队</button>
+                <button class="btn btn-primary btn-sm" @click="flushIndexnow">立即推送</button>
+              </div>
+            </div>
+            <div class="card-body" v-if="indexnowSeo">
+              <div class="kv-line">IndexNow Key：<b :style="{color: indexnowSeo.configured ? 'var(--ok)' : 'var(--danger)'}">{{ indexnowSeo.configured ? '已配置' : '未配置' }}</b>
+                · 已推送 <b>{{ indexnowSeo.done }}</b> / 待推送 <b>{{ indexnowSeo.pending }}</b> / 跳过 <b>{{ indexnowSeo.skip }}</b>（共 {{ indexnowSeo.total }} 条）</div>
+              <div class="kv-line" v-if="indexnowSeo.last">最近一次：{{ indexnowSeo.last.at }}（{{ indexnowSeo.last.reason }}）→ 成功 {{ indexnowSeo.last.ok }} 条，HTTP {{ indexnowSeo.last.status }}，{{ indexnowSeo.last.message }}</div>
+              <div class="note warn" v-if="indexnowSeo.pauseUntil" style="margin:8px 0 0">暂时暂停到 {{ indexnowSeo.pauseUntil }}，稍后自动重试。</div>
+              <div class="kv-line dim" v-if="indexnowSeo.recent && indexnowSeo.recent.length">最近推送：{{ indexnowSeo.recent.map(x => x.url.replace('https://www.4g6.cn','')).join('，') }}</div>
+              <div class="kv-line dim">新增/修改站点、审核通过、友链通过后自动推送对应页面；每天自动补推当日更新页面，失败每小时重试。由 IndexNow 分发给 Bing、Yandex、Naver、Seznam、Yep 等引擎。</div>
+            </div>
+            <div class="card-body" v-else><div class="loading"><span class="spin"></span>加载中…</div></div>
+          </div>
+
+          <div class="card" v-if="seoOverview">
+            <div class="card-head"><h2>🌐 其它搜索引擎验证</h2></div>
+            <div class="card-body">
+              <div class="note">Google / 360 / 搜狗 / 神马 / 头条需在各站长平台验证站点并提交 sitemap；配置验证码后本站自动输出验证 meta。</div>
+              <div class="kv-line">百度 {{ seoOverview.verify.baidu ? '✅' : '❌' }} · Google {{ seoOverview.verify.google ? '✅' : '❌' }} · 必应 {{ seoOverview.verify.bing ? '✅' : '❌' }} · Yandex {{ seoOverview.verify.yandex ? '✅' : '❌' }} · 360 {{ seoOverview.verify.so360 ? '✅' : '❌' }} · 搜狗 {{ seoOverview.verify.sogou ? '✅' : '❌' }} · 神马 {{ seoOverview.verify.shenma ? '✅' : '❌' }} · 头条 {{ seoOverview.verify.toutiao ? '✅' : '❌' }}</div>
+              <div class="kv-line">Sitemap：<a class="link-a" :href="seoOverview.sitemap.url" target="_blank">{{ seoOverview.sitemap.url }}</a>（{{ seoOverview.sitemap.count }} 条 URL），robots.txt 已声明。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 访问统计 ===== -->
+        <div v-if="tab==='stats'">
+          <div class="stat-grid">
+            <div class="stat" style="--accent:#2b7fff"><div class="v">{{ stats.online }}</div><div class="k">当前在线</div></div>
+            <div class="stat" style="--accent:#16a34a"><div class="v">{{ stats.today_pv }}</div><div class="k">今日浏览 PV</div></div>
+            <div class="stat" style="--accent:#7c5cff"><div class="v">{{ stats.today_uv }}</div><div class="k">今日访客 UV</div></div>
+            <div class="stat" style="--accent:#0ea5e9"><div class="v">{{ stats.total_pv }}</div><div class="k">累计浏览</div></div>
+            <div class="stat" style="--accent:#d97706"><div class="v">{{ stats.total_uv }}</div><div class="k">累计访客</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>🔗 访问来源</h2><span class="sub">友链 / 外部域名 / 直访</span></div>
+            <div class="note">通过"友链管理"里的<b>本站入口地址</b>进来的访客会精确归因到对应友链。PV=访问次数，UV=独立访客（按浏览器去重）。</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>来源</th><th>类型</th><th>PV</th><th>UV</th><th>最近访问</th></tr></thead>
+                <tbody>
+                  <tr v-for="r in referrers" :key="r.dim"><td><b>{{ refName(r) }}</b></td><td>{{ refType(r) }}</td><td>{{ r.pv }}</td><td>{{ r.uv }}</td><td class="dim tiny">{{ r.last_at || '—' }}</td></tr>
+                  <tr v-if="!referrers.length"><td colspan="5"><div class="empty">暂无来源数据，有人通过带标记的友链访问后会出现在这里</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>🧑 最近访客（含 IP）</h2><button class="btn btn-danger btn-sm" @click="resetStats">清零统计数据</button></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>IP</th><th>访客标识</th><th>状态</th><th>最近访问</th></tr></thead>
+                <tbody>
+                  <tr v-for="v in visitors" :key="v.visitor"><td><b>{{ v.ip || '未知' }}</b></td><td class="mono tiny">{{ v.visitor.slice(0, 8) }}</td><td><span v-if="v.online" style="color:var(--ok);font-weight:600">● 在线</span><span v-else class="dim">○ 离开</span></td><td class="dim tiny">{{ v.last_at || '—' }}</td></tr>
+                  <tr v-if="!visitors.length"><td colspan="4"><div class="empty">暂无访客记录</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 公告管理 ===== -->
+        <div class="card" v-if="tab==='announcements'">
+          <div class="card-head"><h2>📢 公告管理</h2></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-item"><label>标题</label><input v-model.trim="annForm.title"></div>
+              <div class="form-item wide"><label>内容</label><input v-model.trim="annForm.content"></div>
+              <div class="form-item"><label class="sw" style="margin-top:24px"><input type="checkbox" v-model="annForm.enabled"> 启用</label></div>
+              <div class="form-actions"><button class="btn btn-primary" @click="saveAnn">{{ annForm.id ? '💾 保存' : '➕ 新增公告' }}</button><button class="btn btn-ghost" v-if="annForm.id" @click="Object.assign(annForm,{id:0,title:'',content:'',enabled:true})">取消</button></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>标题</th><th>内容</th><th>启用</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr v-for="a in announcements" :key="a.id"><td class="dim tiny">{{ a.id }}</td><td><b>{{ a.title }}</b></td><td style="max-width:320px">{{ a.content }}</td><td><span class="badge ok" v-if="a.enabled">启用</span><span class="badge no" v-else>停用</span></td><td><span class="op-btn op-edit" @click="editAnn(a)">编辑</span><span class="op-btn op-del" @click="delItem('announcements',a.id)">删除</span></td></tr>
+                <tr v-if="!announcements.length"><td colspan="5"><div class="empty">暂无公告</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== 广告横幅 ===== -->
+        <div class="card" v-if="tab==='banners'">
+          <div class="card-head"><h2>🖼️ 广告横幅</h2></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-item"><label>标签</label><input v-model.trim="banForm.tag" placeholder="如：优惠券"></div>
+              <div class="form-item wide"><label>广告文字</label><input v-model.trim="banForm.text"></div>
+              <div class="form-item"><label>跳转链接</label><input v-model.trim="banForm.link" placeholder="#/sites 或完整URL"></div>
+              <div class="form-item"><label>排序</label><input type="number" v-model.number="banForm.sort"></div>
+              <div class="form-item"><label>原价（活动栏）</label><input v-model.trim="banForm.old_price" placeholder="145"></div>
+              <div class="form-item"><label>现价（活动栏）</label><input v-model.trim="banForm.price" placeholder="118"></div>
+              <div class="form-item"><label>直降文案</label><input v-model.trim="banForm.cut" placeholder="直降 27 元"></div>
+              <div class="form-item"><label>按钮文案</label><input v-model.trim="banForm.action" placeholder="去看看"></div>
+              <div class="form-item wide"><label>补充说明</label><input v-model.trim="banForm.description" placeholder="展示在活动栏/访问弹窗"></div>
+              <div class="form-item"><label class="sw" style="margin-top:24px"><input type="checkbox" v-model="banForm.enabled"> 启用</label></div>
+              <div class="form-actions"><button class="btn btn-primary" @click="saveBanner">{{ banForm.id ? '💾 保存' : '➕ 新增广告' }}</button><button class="btn btn-ghost" v-if="banForm.id" @click="resetBanForm">取消</button></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>标签</th><th>文字</th><th>链接</th><th>排序</th><th>启用</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr v-for="b in banners" :key="b.id"><td class="dim tiny">{{ b.id }}</td><td><span class="badge blue">{{ b.tag }}</span></td><td><b>{{ b.text }}</b></td><td class="mono tiny">{{ b.link }}</td><td>{{ b.sort }}</td><td><span class="badge ok" v-if="b.enabled">启用</span><span class="badge no" v-else>停用</span></td><td><span class="op-btn op-edit" @click="editBan(b)">编辑</span><span class="op-btn op-del" @click="delItem('banners',b.id)">删除</span></td></tr>
+                <tr v-if="!banners.length"><td colspan="7"><div class="empty">暂无广告</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== 友链管理 ===== -->
+        <div class="card" v-if="tab==='links'">
+          <div class="card-head"><h2>🔗 友链管理</h2></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-item"><label>名称</label><input v-model.trim="linkForm.name"></div>
+              <div class="form-item wide"><label>链接</label><input v-model.trim="linkForm.url"></div>
+              <div class="form-item"><label class="sw" style="margin-top:24px"><input type="checkbox" v-model="linkForm.enabled"> 启用</label></div>
+              <div class="form-actions"><button class="btn btn-primary" @click="saveLink">{{ linkForm.id ? '💾 保存' : '➕ 新增友链' }}</button><button class="btn btn-ghost" v-if="linkForm.id" @click="Object.assign(linkForm,{id:0,name:'',url:'',enabled:true,status:'approved'})">取消</button></div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>名称</th><th>链接</th><th>本站入口（发给对方）</th><th>状态</th><th>启用</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr v-for="l in links" :key="l.id">
+                  <td class="dim tiny">{{ l.id }}</td><td><b>{{ l.name }}</b></td><td class="mono tiny">{{ l.url }}</td>
+                  <td><code class="mono" style="font-size:11px;background:#f3f6fb;padding:2px 6px;border-radius:4px">{{ origin }}/?from=link_{{ l.id }}</code><br><button class="btn btn-ghost btn-sm" style="padding:2px 8px;margin-top:4px" @click="copyLink(l.id)">复制</button></td>
+                  <td><span class="badge warn" v-if="l.status==='pending'">⏳待审</span><span class="badge ok" v-else>✅通过</span></td>
+                  <td><span class="badge ok" v-if="l.enabled">启用</span><span class="badge no" v-else>停用</span></td>
+                  <td><span class="op-btn op-edit" @click="editLink(l)">编辑</span><span class="op-btn op-edit" @click="fetchLinkTdk(l.id)">获取TDK</span><span class="op-btn op-ok" v-if="l.status==='pending'" @click="reviewLink(l.id,'approved')">通过</span><span class="op-btn op-warn" v-else @click="reviewLink(l.id,'pending')">驳回</span><span class="op-btn op-del" @click="delItem('links',l.id)">删除</span></td>
+                </tr>
+                <tr v-if="!links.length"><td colspan="7"><div class="empty">暂无友链</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ===== 举报/反馈 ===== -->
+        <div class="card" v-if="tab==='reports'">
+          <div class="card-head"><h2>🚩 举报/反馈 <span class="sub">待处理 {{ pendingReports }} 条</span></h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>时间</th><th>站点</th><th>网址</th><th>内容</th><th>联系方式</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr v-for="r in reports" :key="r.id" :class="{'fail-row':r.status==='pending'}">
+                  <td class="tiny dim">{{ r.created_at }}</td><td>{{ r.site_name }}</td><td class="tiny" style="max-width:160px;word-break:break-all">{{ r.url }}</td><td style="max-width:280px">{{ r.reason }}</td><td class="tiny">{{ r.contact }}</td>
+                  <td><span class="badge warn" v-if="r.status==='pending'">⏳待处理</span><span class="badge ok" v-else>✅已处理</span></td>
+                  <td><span class="op-btn op-ok" v-if="r.status==='pending'" @click="resolveReport(r.id)">标记已处理</span></td>
+                </tr>
+                <tr v-if="!reports.length"><td colspan="7"><div class="empty">暂无举报/反馈</div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
+
+  <div class="toast" :class="{err:toastType==='err'}" v-if="toast">{{ toast }}</div>
 </div>
 
 <script src="/vendor/vue.global.prod.js"></script>
@@ -356,27 +552,37 @@ body { background: #eef4fb; }
   if (!window.Vue) document.write('<script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"><\/script>');
 </script>
 <script>
-const { createApp, ref, reactive, onMounted } = Vue;
+const { createApp, ref, reactive, computed, watch, onMounted } = Vue;
+const PAGE_SIZE = 20;
 createApp({
   setup() {
     const systems = ['卡易信', '卡商云', '卡速售', '卡卡云', '优权益'];
-    const tabs = [
-      { key: 'sites', name: '站点管理' },
-      { key: 'submissions', name: '提交审核' },
-      { key: 'crawler', name: '比价爬虫' },
-      { key: 'announcements', name: '公告管理' },
-      { key: 'banners', name: '广告横幅' },
-      { key: 'links', name: '友链管理' },
-      { key: 'stats', name: '访问统计' },
-      { key: 'reports', name: '举报/反馈' },
-      { key: 'supply', name: '卡易信供货' }
+    const navGroups = [
+      { title: '概览', items: [
+        { key: 'dashboard', name: '总览', ic: '📊' },
+        { key: 'stats', name: '访问统计', ic: '👀' }
+      ]},
+      { title: '内容管理', items: [
+        { key: 'sites', name: '站点管理', ic: '🌐' },
+        { key: 'submissions', name: '提交审核', ic: '📝' },
+        { key: 'reports', name: '举报/反馈', ic: '🚩' }
+      ]},
+      { title: '运营推广', items: [
+        { key: 'announcements', name: '公告管理', ic: '📢' },
+        { key: 'banners', name: '广告横幅', ic: '🖼️' },
+        { key: 'links', name: '友链管理', ic: '🔗' },
+        { key: 'seo', name: 'SEO 收录', ic: '🔍' }
+      ]},
+      { title: '系统', items: [
+        { key: 'crawler', name: '比价爬虫', ic: '🐛' }
+      ]}
     ];
-    const kxProducts = ref([]);
-    const kxOrders = ref([]);
-    const kxMsg = ref('');
+    const allTabs = navGroups.flatMap(g => g.items);
+    const currentTabName = computed(() => { const t = allTabs.find(x => x.key === tab.value); return t ? t.name : '总览'; });
+
     let savedToken = ''; try { savedToken = localStorage.getItem('admin_token') || ''; } catch (_) {}
     const token = ref(savedToken);
-    const tab = ref('sites');
+    const tab = ref('dashboard');
     const toast = ref(''), toastType = ref('');
     let toastTimer;
     const showToast = (m, err) => {
@@ -398,16 +604,16 @@ createApp({
       const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: loginName.value, password: loginPass.value }) }).then(r => r.json());
       if (r.error) return showToast(r.error, true);
       token.value = r.token; localStorage.setItem('admin_token', r.token);
-      loadAll();
+      loadDashboard();
     }
     const logout = () => { token.value = ''; localStorage.removeItem('admin_token'); };
 
     // 站点
     const sites = ref([]);
-    const emptySite = () => ({ id: 0, name: '', domain: '', intro: '', system: '卡易信', status: 'online', recommended: true, featured: false, sponsored: false, crawl_enabled: false });
+    const emptySite = () => ({ id: 0, name: '', domain: '', intro: '', description: '', logo: '', system: '卡易信', category: '卡券货源', status: 'online', recommended: true, featured: false, sponsored: false, crawl_enabled: false });
     const siteForm = reactive(emptySite());
+    const resetSiteForm = () => { Object.assign(siteForm, emptySite()); detectMsg.value = ''; lastDetected = ''; };
     async function loadSites() { sites.value = await api('/api/admin/sites'); }
-    // 域名失焦时自动识别发卡系统
     const detectMsg = ref('');
     let lastDetected = '';
     async function detectSystem() {
@@ -419,7 +625,11 @@ createApp({
       detectMsg.value = r.message || '';
       if (r.system) { siteForm.system = r.system; if (r.confident) showToast(r.message); }
     }
-    function editSite(s) { Object.assign(siteForm, { ...s, recommended: s.recommended === undefined ? true : !!s.recommended, featured: !!s.featured, sponsored: !!s.sponsored, crawl_enabled: !!s.crawl_enabled }); lastDetected = s.domain; detectMsg.value = ''; window.scrollTo(0, 0); }
+    function editSite(s) {
+      Object.assign(siteForm, { ...s, recommended: s.recommended === undefined ? true : !!s.recommended, featured: !!s.featured, sponsored: !!s.sponsored, crawl_enabled: !!s.crawl_enabled });
+      lastDetected = s.domain; detectMsg.value = '';
+      document.querySelector('.content').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     async function saveSite() {
       if (!siteForm.name || !siteForm.domain) return showToast('名称与域名必填', true);
       const body = { ...siteForm, recommended: siteForm.recommended ? 1 : 0, featured: siteForm.featured ? 1 : 0, sponsored: siteForm.sponsored ? 1 : 0, crawl_enabled: siteForm.crawl_enabled ? 1 : 0 };
@@ -427,14 +637,48 @@ createApp({
         ? await api('/api/admin/sites/' + siteForm.id, { method: 'PUT', body: JSON.stringify(body) })
         : await api('/api/admin/sites', { method: 'POST', body: JSON.stringify(body) });
       if (r.error) return showToast(r.error, true);
-      showToast('已保存'); Object.assign(siteForm, emptySite()); loadSites();
+      showToast('已保存'); resetSiteForm(); loadSites();
     }
-    async function delSite(id) { if (!confirm('确定删除该站点？（黑名单建议用"加黑"保留下架记录）')) return; await api('/api/admin/sites/' + id, { method: 'DELETE' }); showToast('已删除'); loadSites(); }
+    async function delSite(id) { if (!confirm('确定删除该站点？（建议用“加黑”保留下架记录）')) return; await api('/api/admin/sites/' + id, { method: 'DELETE' }); showToast('已删除'); loadSites(); }
     async function blacklist(id) { if (!confirm('加入黑名单将自动关闭收录与比价抓取，确认？')) return; const r = await api(`/api/admin/sites/${id}/blacklist`, { method: 'POST' }); showToast(r.message); loadSites(); }
     async function restore(id) { await api(`/api/admin/sites/${id}/restore`, { method: 'POST' }); showToast('已恢复'); loadSites(); }
 
+    // 站点搜索/筛选/排序/分页
+    const siteQuery = ref('');
+    const siteFilter = reactive({ system: '', category: '', status: '', crawl: '' });
+    const siteSort = ref('id');
+    const page = ref(1);
+    const filteredSites = computed(() => {
+      const kw = siteQuery.value.trim().toLowerCase();
+      let arr = sites.value.filter(s => {
+        if (kw && ![(s.name || ''), (s.domain || ''), (s.system || '')].some(x => x.toLowerCase().includes(kw))) return false;
+        if (siteFilter.system && s.system !== siteFilter.system) return false;
+        if (siteFilter.category && s.category !== siteFilter.category) return false;
+        if (siteFilter.status && s.status !== siteFilter.status) return false;
+        if (siteFilter.crawl === '1' && !s.crawl_enabled) return false;
+        if (siteFilter.crawl === '0' && s.crawl_enabled) return false;
+        return true;
+      });
+      arr = arr.slice();
+      if (siteSort.value === 'name') arr.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'zh'));
+      else if (siteSort.value === 'crawl') arr.sort((a, b) => (b.crawl_enabled ? 1 : 0) - (a.crawl_enabled ? 1 : 0) || b.id - a.id);
+      else arr.sort((a, b) => b.id - a.id);
+      return arr;
+    });
+    const totalPages = computed(() => Math.max(1, Math.ceil(filteredSites.value.length / PAGE_SIZE)));
+    const pagedSites = computed(() => filteredSites.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE));
+    const visiblePages = computed(() => {
+      const tp = totalPages.value, cur = page.value;
+      let start = Math.max(1, cur - 2), end = Math.min(tp, start + 4);
+      start = Math.max(1, end - 4);
+      const out = []; for (let i = start; i <= end; i++) out.push(i); return out;
+    });
+    const resetSiteFilter = () => { siteQuery.value = ''; Object.assign(siteFilter, { system: '', category: '', status: '', crawl: '' }); siteSort.value = 'id'; page.value = 1; };
+    watch([siteQuery, () => siteFilter.system, () => siteFilter.category, () => siteFilter.status, () => siteFilter.crawl], () => { page.value = 1; });
+
     // 提交审核
     const submissions = ref([]);
+    const pendingSubs = computed(() => submissions.value.filter(s => s.status === 'pending').length);
     async function loadSubs() { submissions.value = await api('/api/admin/submissions'); }
     async function review(id, action, reason) {
       const r = await api(`/api/admin/submissions/${id}/review`, { method: 'POST', body: JSON.stringify({ action, reason }) });
@@ -468,22 +712,23 @@ createApp({
 
     // 广告
     const banners = ref([]);
-    const banForm = reactive({ id: 0, tag: '推荐', text: '', link: '#', sort: 0, enabled: true });
+    const emptyBan = () => ({ id: 0, tag: '推荐', text: '', link: '#', sort: 0, enabled: true, old_price: '', price: '', cut: '', description: '', action: '去看看' });
+    const banForm = reactive(emptyBan());
+    const resetBanForm = () => Object.assign(banForm, emptyBan());
     async function loadBanners() { banners.value = await api('/api/admin/banners'); }
     async function saveBanner() {
       if (!banForm.text) return showToast('广告文字必填', true);
       const body = JSON.stringify({ ...banForm, enabled: banForm.enabled ? 1 : 0 });
       banForm.id ? await api('/api/admin/banners/' + banForm.id, { method: 'PUT', body }) : await api('/api/admin/banners', { method: 'POST', body });
-      showToast('已保存'); Object.assign(banForm, { id: 0, tag: '推荐', text: '', link: '#', sort: 0, enabled: true }); loadBanners();
+      showToast('已保存'); resetBanForm(); loadBanners();
     }
 
     // 友链
     const links = ref([]);
     const linkForm = reactive({ id: 0, name: '', url: '', enabled: true, status: 'approved' });
     async function loadLinks() { links.value = await api('/api/admin/links'); }
-    // 编辑回填：用 Object.assign 原地更新 reactive 表单（模板里整体赋值 reactive 会静默失效）
     const editAnn = a => Object.assign(annForm, { id: a.id, title: a.title, content: a.content, enabled: !!a.enabled });
-    const editBan = b => Object.assign(banForm, { id: b.id, tag: b.tag || '推荐', text: b.text, link: b.link, sort: +b.sort || 0, enabled: !!b.enabled });
+    const editBan = b => Object.assign(banForm, { id: b.id, tag: b.tag || '推荐', text: b.text, link: b.link, sort: +b.sort || 0, enabled: !!b.enabled, old_price: b.old_price || '', price: b.price || '', cut: b.cut || '', description: b.description || '', action: b.action || '去看看' });
     const editLink = l => Object.assign(linkForm, { id: l.id, name: l.name, url: l.url, enabled: !!l.enabled, status: l.status || 'approved' });
     async function saveLink() {
       if (!linkForm.name || !linkForm.url) return showToast('名称与链接必填', true);
@@ -502,33 +747,42 @@ createApp({
 
     // 举报
     const reports = ref([]);
+    const pendingReports = computed(() => reports.value.filter(r => r.status === 'pending').length);
     async function loadReports() { reports.value = await api('/api/admin/reports'); }
     async function resolveReport(id) { await api(`/api/admin/reports/${id}/resolve`, { method: 'POST' }); showToast('已标记处理'); loadReports(); }
 
-    // 通用删除
-    // 访问统计
+    // 访问统计 + SEO
     const origin = location.origin;
     const stats = reactive({ online: 0, today_pv: 0, today_uv: 0, total_pv: 0, total_uv: 0 });
-    const referrers = ref([]);
-    const visitors = ref([]);
+    const referrers = ref([]), visitors = ref([]);
     async function loadStats() {
-      try {
-        const s = await api('/api/stats');
-        Object.assign(stats, s);
-        referrers.value = s.referrers || [];
-      } catch (_) {}
-      try {
-        const r = await api('/api/admin/visitors');
-        visitors.value = r.visitors || [];
-      } catch (_) {}
+      try { const s = await api('/api/stats'); Object.assign(stats, s); referrers.value = s.referrers || []; } catch (_) {}
+      try { const r = await api('/api/admin/visitors'); visitors.value = r.visitors || []; } catch (_) {}
+    }
+    const baiduSeo = ref(null);
+    async function loadBaiduSeo() { try { baiduSeo.value = await api('/api/admin/seo/baidu'); } catch (_) {} }
+    async function syncBaidu() {
+      if (!confirm('把所有页面重新加入百度推送队列？')) return;
+      try { const r = await api('/api/admin/seo/baidu/sync', { method: 'POST' }); showToast('已入队 ' + r.enqueued + ' 条'); loadBaiduSeo(); } catch (_) {}
+    }
+    async function flushBaidu() {
+      showToast('正在推送，请稍候…');
+      try { const r = await api('/api/admin/seo/baidu/flush', { method: 'POST' }); showToast('推送完成：成功 ' + ((r.last && r.last.ok) || 0) + ' 条'); loadBaiduSeo(); } catch (_) {}
+    }
+    const indexnowSeo = ref(null), seoOverview = ref(null);
+    async function loadIndexnowSeo() { try { indexnowSeo.value = await api('/api/admin/seo/indexnow'); } catch (_) {} }
+    async function loadSeoOverview() { try { seoOverview.value = await api('/api/admin/seo/overview'); } catch (_) {} }
+    async function syncIndexnow() {
+      if (!confirm('把所有页面重新加入 IndexNow 推送队列？')) return;
+      try { const r = await api('/api/admin/seo/indexnow/sync', { method: 'POST' }); showToast('已入队 ' + r.enqueued + ' 条'); loadIndexnowSeo(); } catch (_) {}
+    }
+    async function flushIndexnow() {
+      showToast('正在推送，请稍候…');
+      try { const r = await api('/api/admin/seo/indexnow/flush', { method: 'POST' }); showToast('推送完成：成功 ' + ((r.last && r.last.ok) || 0) + ' 条'); loadIndexnowSeo(); } catch (_) {}
     }
     async function resetStats() {
       if (!confirm('确定清零全部统计数据？浏览量/访客/来源记录将全部删除，不可恢复。')) return;
-      try {
-        await api('/api/admin/stats/reset', { method: 'POST' });
-        showToast('统计数据已清零');
-        loadStats();
-      } catch (_) {}
+      try { await api('/api/admin/stats/reset', { method: 'POST' }); showToast('统计数据已清零'); loadStats(); } catch (_) {}
     }
     function refName(r) {
       if (r.dim.startsWith('link:')) return r.name || ('友链 #' + r.dim.slice(5));
@@ -545,42 +799,40 @@ createApp({
       navigator.clipboard.writeText(u).then(() => showToast('已复制入口地址：' + u)).catch(() => showToast('复制失败，请手动复制：' + u, true));
     }
 
-    const MAP = { announcements: loadAnns, banners: loadBanners, links: loadLinks, stats: loadStats };
+    const MAP = { announcements: loadAnns, banners: loadBanners, links: loadLinks, stats: loadStats, reports: loadReports, submissions: loadSubs };
     async function delItem(kind, id) {
       if (!confirm('确定删除？')) return;
       await api(`/api/admin/${kind}/${id}`, { method: 'DELETE' });
-      showToast('已删除'); MAP[kind]();
+      showToast('已删除'); (MAP[kind] || loadSites)();
     }
 
-    function switchTab(k) { tab.value = k; ({ sites: loadSites, submissions: loadSubs, crawler: loadLogs, announcements: loadAnns, banners: loadBanners, links: loadLinks, stats: loadStats, reports: loadReports, supply: loadSupply })[k](); }
-    function loadSupply() {
-      api('/api/kayixin/products').then(r => { kxProducts.value = r || []; }).catch(() => {});
-      api('/api/kayixin/orders').then(r => { kxOrders.value = r || []; }).catch(() => {});
+    const LOADERS = {
+      dashboard: loadDashboard, sites: loadSites, submissions: loadSubs, crawler: loadLogs,
+      seo: loadSeo, stats: loadStats, announcements: loadAnns, banners: loadBanners,
+      links: loadLinks, reports: loadReports
+    };
+    function switchTab(k) { tab.value = k; (LOADERS[k] || (() => {}))(); }
+    async function loadSeo() { loadBaiduSeo(); loadIndexnowSeo(); loadSeoOverview(); }
+    async function loadDashboard() {
+      loadSites(); loadSubs(); loadReports(); loadStats(); loadLogs(); loadBaiduSeo(); loadIndexnowSeo();
     }
-    async function syncKayixin() {
-      kxMsg.value = '';
-      try {
-        const r = await api('/api/kayixin/sync', { method: 'POST' });
-        kxMsg.value = `同步完成：新增 ${r.added} / 更新 ${r.updated} / 共 ${r.total} 条`;
-        loadSupply();
-      } catch (e) { kxMsg.value = '同步失败：' + (e.message || e); }
-    }
-    function orderBadge(s) {
-      return ({ pending: '待处理', processing: '处理中', success: '成功', failed: '失败', canceled: '已取消' })[s] || s || '—';
-    }
-    function loadAll() { loadSites(); }
+    const priceSites = computed(() => sites.value.filter(s => s.crawl_enabled).length);
+    const badgeOf = k => ({ submissions: pendingSubs.value, reports: pendingReports.value })[k] || 0;
 
-    onMounted(() => { if (token.value) loadAll(); });
+    onMounted(() => { if (token.value) loadDashboard(); });
 
     return {
-      tabs, tab, token, toast, toastType, showToast, loginName, loginPass, doLogin, logout, systems,
-      sites, siteForm, editSite, saveSite, delSite, blacklist, restore, detectMsg, detectSystem,
-      submissions, review, rejectWithReason,
+      systems, navGroups, currentTabName, tab, switchTab, badgeOf, token, toast, toastType, showToast,
+      loginName, loginPass, doLogin, logout,
+      sites, siteForm, editSite, saveSite, delSite, blacklist, restore, detectMsg, detectSystem, resetSiteForm,
+      siteQuery, siteFilter, siteSort, filteredSites, pagedSites, totalPages, visiblePages, page, resetSiteFilter, priceSites,
+      submissions, pendingSubs, review, rejectWithReason,
       crawler, failOnly, loadLogs,
-      announcements, annForm, saveAnn, banners, banForm, saveBanner,
-      links, linkForm, saveLink, reviewLink, fetchLinkTdk, editAnn, editBan, editLink, reports, resolveReport, delItem, switchTab,
+      announcements, annForm, saveAnn, banners, banForm, saveBanner, resetBanForm,
+      links, linkForm, saveLink, reviewLink, fetchLinkTdk, editAnn, editBan, editLink,
+      reports, pendingReports, resolveReport, delItem,
       origin, stats, referrers, loadStats, refName, refType, copyLink, visitors, resetStats,
-      kxProducts, kxOrders, kxMsg, syncKayixin, orderBadge
+      baiduSeo, syncBaidu, flushBaidu, indexnowSeo, seoOverview, syncIndexnow, flushIndexnow
     };
   }
 }).mount('#app');

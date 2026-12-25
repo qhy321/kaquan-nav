@@ -20,7 +20,7 @@ services:
       - key: ADMIN_PASSWORD
         sync: false          # 部署后在 Render 后台设置（务必改成强密码）
       - key: BAIDU_PUSH_TOKEN
-        value: "UqghpI0bMfAWnAW2"   # 百度站长平台「普通收录-API提交」接口 token（仅用于主动推送网址）
+        sync: false          # 部署后在 Render 后台填写百度站长平台 API 提交 token
       - key: GITHUB_PUSH_TOKEN
         sync: false          # 部署后在 Render 后台手动填写：具有 repo 权限的 GitHub PAT（用于把数据库同步回仓库实现跨部署持久化）
     # 免费档不支持持久磁盘；改用「数据库文件同步回 GitHub 仓库」实现跨部署持久化（src/persist.js）

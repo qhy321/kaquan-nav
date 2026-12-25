@@ -14,8 +14,10 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { execFile } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
+const OPTIMIZE_SCRIPT = path.join(__dirname, 'favicon_optimize.py');
 const CACHE_DIR = path.join(ROOT, 'data', 'favicons');
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 
@@ -174,6 +176,18 @@ async function grabFromHomepage(domain) {
   return null;
 }
 
+// 抓到的图标统一缩到 64px 内并压缩（原站常返回数百 KB~数 MB 的大图，移动端加载会拖慢整页）
+function optimizeIcon(file) {
+  return new Promise(resolve => {
+    execFile('python3', [OPTIMIZE_SCRIPT, file], { timeout: 10000 }, (err, stdout) => {
+      if (err) return resolve(file);
+      const out = String(stdout || '').trim().split(/\r?\n/).filter(Boolean).pop();
+      if (out && fs.existsSync(out)) return resolve(out);
+      resolve(fs.existsSync(file) ? file : (out || file));
+    });
+  });
+}
+
 /**
  * 获取站点图标（带缓存）。
  * @returns {Promise<string|null>} 本地缓存文件路径，或 null（无图标）
@@ -210,7 +224,7 @@ async function getFavicon(rawDomain) {
       const file = cacheFile(domain) + '.' + ext;
       try {
         fs.writeFileSync(file, got.buf);
-        return file;
+        return await optimizeIcon(file);
       } catch {
         return null;
       }

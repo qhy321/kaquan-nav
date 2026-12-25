@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460" font-family="'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset="1" stop-color="#eef4ff"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7fff"/><stop offset="1" stop-color="#165be0"/></linearGradient>
+    <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 z" fill="#7aa4f5"/></marker>
+  </defs>
+  <rect width="980" height="460" rx="16" fill="url(#bg)"/>
+  <text x="36" y="44" font-size="21" font-weight="700" fill="#16243a">卡券货源导航站 · 系统架构</text>
+  <text x="36" y="68" font-size="12.5" fill="#5d7291">零构建 Vue 3 前端 + Node.js 单服务 + 只读公开页比价引擎</text>
+
+  <!-- 访问层 -->
+  <rect x="36" y="104" width="190" height="120" rx="12" fill="#fff" stroke="#d6e4ff" stroke-width="1.5"/>
+  <rect x="36" y="104" width="190" height="34" rx="12" fill="#e8f1ff"/>
+  <text x="54" y="126" font-size="13.5" font-weight="700" fill="#1d5fd1">访问入口</text>
+  <text x="54" y="162" font-size="12.5" fill="#33465f">桌面 / 移动端浏览器</text>
+  <text x="54" y="184" font-size="12.5" fill="#33465f">搜索引擎 / 站长平台</text>
+  <text x="54" y="206" font-size="12.5" fill="#33465f">管理员（Token 登录）</text>
+
+  <!-- 网关层 -->
+  <rect x="278" y="104" width="170" height="120" rx="12" fill="#fff" stroke="#d6e4ff" stroke-width="1.5"/>
+  <rect x="278" y="104" width="170" height="34" rx="12" fill="#e8f1ff"/>
+  <text x="296" y="126" font-size="13.5" font-weight="700" fill="#1d5fd1">网关 / 部署</text>
+  <text x="296" y="162" font-size="12.5" fill="#33465f">Nginx 反向代理</text>
+  <text x="296" y="184" font-size="12.5" fill="#33465f">或 Render / Docker</text>
+  <text x="296" y="206" font-size="12.5" fill="#33465f">HTTPS + 自定义域名</text>
+
+  <!-- 核心服务 -->
+  <rect x="500" y="88" width="250" height="284" rx="14" fill="url(#blue)"/>
+  <text x="522" y="118" font-size="15" font-weight="700" fill="#fff">Node.js / Express 单服务</text>
+  <text x="522" y="139" font-size="11.5" fill="#d8e8ff">src/server.js · 端口 3000</text>
+  <g fill="#ffffff" font-size="12.5">
+    <rect x="520" y="156" width="210" height="34" rx="8" fill="rgba(255,255,255,.16)"/><text x="534" y="178">前台 SPA 与 SSR SEO 页面</text>
+    <rect x="520" y="198" width="210" height="34" rx="8" fill="rgba(255,255,255,.16)"/><text x="534" y="220">后台管理 API（Token 鉴权）</text>
+    <rect x="520" y="240" width="210" height="34" rx="8" fill="rgba(255,255,255,.16)"/><text x="534" y="262">一键比价引擎 crawler.js</text>
+    <rect x="520" y="282" width="210" height="34" rx="8" fill="rgba(255,255,255,.16)"/><text x="534" y="304">3 套发卡系统解析规则</text>
+    <rect x="520" y="324" width="210" height="34" rx="8" fill="rgba(255,255,255,.16)"/><text x="534" y="346">robots / sitemap / 推送</text>
+  </g>
+
+  <!-- 数据层 -->
+  <rect x="802" y="88" width="146" height="130" rx="12" fill="#fff" stroke="#d6e4ff" stroke-width="1.5"/>
+  <rect x="802" y="88" width="146" height="34" rx="12" fill="#e8f1ff"/>
+  <text x="818" y="110" font-size="13" font-weight="700" fill="#1d5fd1">数据存储</text>
+  <text x="818" y="146" font-size="12" fill="#33465f">SQLite（node:sqlite）</text>
+  <text x="818" y="168" font-size="12" fill="#33465f">或 PostgreSQL</text>
+  <text x="818" y="190" font-size="11" fill="#6b7f9b">站点/公告/日志/统计</text>
+
+  <rect x="802" y="242" width="146" height="130" rx="12" fill="#fff" stroke="#d6e4ff" stroke-width="1.5"/>
+  <rect x="802" y="242" width="146" height="34" rx="12" fill="#e8f1ff"/>
+  <text x="818" y="264" font-size="13" font-weight="700" fill="#1d5fd1">可选同步</text>
+  <text x="818" y="300" font-size="12" fill="#33465f">persist.js</text>
+  <text x="818" y="322" font-size="12" fill="#33465f">GitHub / PG 适配</text>
+  <text x="818" y="344" font-size="11" fill="#6b7f9b">跨部署数据持久化</text>
+
+  <!-- 第三方只读 -->
+  <rect x="500" y="394" width="250" height="48" rx="10" fill="#fff7e6" stroke="#f3d399" stroke-width="1.5"/>
+  <text x="520" y="416" font-size="12.5" font-weight="700" fill="#9c5e00">第三方发卡站公开搜索页</text>
+  <text x="520" y="434" font-size="11" fill="#9a7536">仅 GET 只读 · 不登录 · 不提交表单 · 不携带 Cookie</text>
+
+  <!-- 连线 -->
+  <g stroke="#7aa4f5" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <path d="M226 164 L274 164"/>
+    <path d="M448 164 L496 164"/>
+    <path d="M750 150 L798 150"/>
+    <path d="M750 300 L798 300"/>
+    <path d="M625 372 L625 390"/>
+  </g>
+  <text x="232" y="154" font-size="10" fill="#5d7291">HTTP(S)</text>
+  <text x="454" y="154" font-size="10" fill="#5d7291">反向代理</text>
+</svg>
